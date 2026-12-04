@@ -57,7 +57,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: openwrt/dl
-          key: ${{ runner.os }}-immortalwrt-dl-${{ hashFiles('defconfig/rax3000m-noopenclash.config') }}
+          key: ${{ runner.os }}-immortalwrt-dl-${{ hashFiles('defconfig/rax3000m@runner.config') }}
           restore-keys: |
             ${{ runner.os }}-immortalwrt-dl-
 
@@ -70,13 +70,14 @@ jobs:
           # 克隆 chasey-dev 25.12 仓库源码
           #git clone https://github.com/chasey-dev/immortalwrt-mt798x-rebase.git openwrt -b 25.12
           cd openwrt
+          git pull
           
           # 更新 feeds
           ./scripts/feeds update -a
           ./scripts/feeds install -a
           
           # 复制你自己的配置文件
-          cp ../defconfig/rax3000m-noopenclash.config .config
+          cp ../defconfig/rax3000m@runner.config .config
           # 下载编译所需的源码包
           make download -j$(nproc)
           # 开始编译
@@ -123,7 +124,7 @@ jobs:
             - 编译耗时：${{ env.build_cost }}
             - 设备：CMCC RAX3000M (eMMC / NAND)
             - 内核：6.12（25.12 版本）
-            - 包含插件：磁盘管理、Argon 主题等
+            - 包含插件：源码默认配置文件(HNAT、HQOS、UPNP),主打精简无添加额外插件。
             - 上游：chasey-dev/immortalwrt-mt798x-rebase
           files: openwrt/bin/targets/mediatek/filogic/*
         env:
